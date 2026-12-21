@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Steam’s FPS counter no longer showed double the measured frame rate in a
+  theHunter: Call of the Wild test with the optional [DXMT 0.81 x64 build](README.md#steam-fps-counter).
+  The patch keeps Steam’s overlay and leaves the game's frame rate limit unchanged.
+
 - Locations: a Mac folder (an external disk, say) can become a Windows drive of a bottle, so launchers install games
   there (`cuvee drive`, `cuvee drives`, `cuvee undrive`; "Locations" on the bottle page). Wine itself only gives a
   letter to removable media, not to a fixed external SSD. Steam games in extra library folders now show in the app.

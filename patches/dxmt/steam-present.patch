@@ -1,0 +1,38 @@
+--- a/src/d3d11/d3d11_swapchain.cpp
++++ b/src/d3d11/d3d11_swapchain.cpp
+@@ -241,10 +241,17 @@
+   STDMETHODCALLTYPE
+   GetParent(REFIID riid, void **parent) final {
+     return factory_->QueryInterface(riid, parent);
+   };
+-
++
++  // Cuvee: keep separate function entries for Steam's Present and Present1
++  // observers. Two tail jumps to the same PresentBase can alias.
++#if defined(__clang__)
++  __attribute__((disable_tail_calls))
++#elif defined(__GNUC__)
++  __attribute__((optimize("no-optimize-sibling-calls")))
++#endif
+   DXMT_HOTPATCHABLE
+   HRESULT
+   STDMETHODCALLTYPE
+   Present(UINT sync_interval, UINT flags) final {
+     return PresentBase(sync_interval, flags, nullptr);
+@@ -736,10 +743,15 @@
+       return SyncFrameState(current_frame_id, frame_latency_fence_.get());
+     }
+     return SyncFrameState();
+   };
+-
++
++#if defined(__clang__)
++  __attribute__((disable_tail_calls))
++#elif defined(__GNUC__)
++  __attribute__((optimize("no-optimize-sibling-calls")))
++#endif
+   DXMT_HOTPATCHABLE
+   HRESULT
+   STDMETHODCALLTYPE
+   Present1(UINT SyncInterval, UINT PresentFlags, const DXGI_PRESENT_PARAMETERS *pPresentParameters) final {
+     return PresentBase(SyncInterval, PresentFlags, pPresentParameters);

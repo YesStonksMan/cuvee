@@ -48,6 +48,11 @@ class PackagingTests(unittest.TestCase):
         for name in ('bin/winegcc', 'lib/libMoltenVK.dylib', 'lib/vkd3d-proton', 'Bottles', 'Downloads'):
             self.assertFalse((dest / name).exists())
 
+        # Never ship the optional engine with 0.80 sources and metadata.
+        (source / 'lib/dxmt/.cuvee-dxmt-fps').touch()
+        with self.assertRaisesRegex(ValueError, 'DXMT 0.81'):
+            pkg.stage_runtime(source, self.root / 'mismatch')
+
     def compile_pair(self):
         original = self.root / 'developer machine'
         original.mkdir()

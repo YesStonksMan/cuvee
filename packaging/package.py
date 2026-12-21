@@ -42,6 +42,8 @@ def rpaths(path):
 
 
 def stage_runtime(source, dest):
+    if (source / 'lib/dxmt/.cuvee-dxmt-fps').exists():
+        raise ValueError('Developer DXMT 0.81 cannot ship with 0.80 sources. Run build-wine.sh first.')
     # Allowlist: no Bottles, Downloads, logs, credentials, optional CrossOver/Apple graphics binaries, or tools.
     for name in ('wine', 'wineserver'):
         target = dest / 'bin' / name
