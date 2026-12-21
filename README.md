@@ -81,7 +81,7 @@ Tested on an Apple Silicon Mac with macOS 27, through Rosetta 2.
 | --- | --- |
 | Steam: login, store, library, Play button | 3DMark Time Spy (DX12): black screen, MoltenVK limits |
 | DirectX 12 through VKD3D-Proton + DXVK's dxgi on VKD3D-Proton-MacOS's MoltenVK (`graphics dxmt` bottle, after `build-vkd3d-proton.sh`): 3DMark Steel Nomad from 3DMark scores 2,372 (3DMark's native Metal version: ~2,990 on the same Mac; Wine's own vkd3d: 265). PEAK with `-force-d3d12` runs Direct3D 12 at feature level 12_1 | |
-| Steam overlay FPS counter | DXVK (wined3d is used for D3D10/11) |
+| Steam overlay FPS counter ([optional DXMT 0.81 fix](#steam-fps-counter)) | DXVK (wined3d is used for D3D10/11) |
 | D3D10/11 games through wined3d + MoltenVK (Kenshi, Brawlhalla tested) | Games with kernel anti-cheat |
 | D3D10/11 on Metal through DXMT (Kenshi in game, 2560×1440); MetalFX upscaling not measured yet | Ubisoft Connect: installs, window stays white |
 | Epic Games Launcher: install, update, sign-in screen | EA app: installer window shows, rest not verified yet |
@@ -185,6 +185,41 @@ shell variables such as `CUVEE_BOTTLES`.
 paths can point to the build machine, and it may contain optional personal-use binaries.
 Use the release packager below, which allowlists files, removes those optional engines,
 relocates dependencies, includes licenses and supplies corresponding sources.
+
+### Steam FPS counter
+
+Steam can report roughly twice the frame rate in Direct3D 11 games using DXMT.
+The optional x64 build below keeps Steam’s own counter. It prevents the compiler
+from turning both `Present` and `Present1` into jumps to the same entry point.
+The patch leaves frame timing and Steam’s settings alone.
+
+In a local test on theHunter: Call of the Wild, five Steam readings averaged
+87.2 FPS while Metal measured 434 display intervals in 4.986 seconds (87.0 FPS).
+Submitted frames can still differ from displayed frames, especially above the
+monitor’s refresh rate. Other titles have not been verified.
+
+This is a **source build option**. The 1.1.1 installer and the standard build
+use DXMT 0.80. Use a bottle that already loads DXMT. For new bottles missing
+`winemetal.dll`, see [the Wine placeholder fix](https://github.com/YesStonksMan/cuvee/pull/10)
+before building Wine.
+
+From the Cuvee checkout, after `./build-wine.sh` and before `./cuvee install`:
+
+```bash
+brew install meson ninja
+git clone --branch v0.81 --depth 1 https://github.com/3Shain/dxmt.git src/dxmt-v0.81-src
+git -C src/dxmt-v0.81-src submodule update --init --depth 1 include/native/directx
+curl -fL --retry 3 https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0.81.tar.gz -o src/dxmt-v0.81.tar.gz
+./build-dxmt-fps.sh
+```
+
+The script verifies the source revision, headers, archive and Metal library.
+It rebuilds only x64 `d3d11.dll`, checks both presentation methods with and
+without MetalFX using `tests/steam-present.py`, then stages the matching
+DXMT 0.81 libraries in `dist/lib/dxmt`. Close Steam and games before running
+`./cuvee install`. Select Metal (DXMT) in the bottle and keep Steam’s FPS
+counter enabled. To restore the standard runtime, rerun `./build-wine.sh`
+then `./cuvee install`. Restore the standard build before packaging an installer.
 
 ### MoltenVK
 
