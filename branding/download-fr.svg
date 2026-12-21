@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="254" height="48" viewBox="0 0 254 48" role="img" aria-label="Télécharger pour Mac">
+  <title>Télécharger pour Mac</title>
+  <defs>
+    <linearGradient id="cuvee" x2="1" y2="0.5">
+      <stop stop-color="#bf135e"/>
+      <stop offset="1" stop-color="#7819a5"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="253" height="47" rx="12" fill="url(#cuvee)" stroke="#ff98cc" stroke-opacity=".46"/>
+  <path d="M29 14v14m-6-6 6 6 6-6m-15 7v3q0 2 2 2h14q2 0 2-2v-3" stroke="white" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="143" y="30" text-anchor="middle" fill="white" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="17">Télécharger pour Mac</text>
+</svg>
